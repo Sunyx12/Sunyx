@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物流企业成本控制与车辆管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --secure: #9b59b6;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header-bg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
+            opacity: 0.1;
+            font-size: 150px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .security-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .content {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            min-height: 600px;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .nav-item:hover {
+            background-color: #f0f5ff;
+        }
+        
+        .nav-item.active {
+            background-color: #e6f0ff;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .search-bar {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-active {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+        
+        .status-inactive {
+            color: var(--danger);
+            font-weight: 500;
+        }
+        
+        .status-maintenance {
+            color: var(--warning);
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-edit, .btn-delete, .btn-details {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .btn-edit {
+            background: var(--secondary);
+        }
+        
+        .btn-delete {
+            background: var(--danger);
+        }
+        
+        .btn-details {
+            background: var(--primary);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .card i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .card-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .card-change {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .positive {
+            color: var(--secondary);
+        }
+        
+        .negative {
+            color: var(--danger);
+        }
+        
+        .encryption-status {
+            background: var(--secure);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .cost-breakdown {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .cost-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cost-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cost-category {
+            font-weight: 500;
+        }
+        
+        .cost-amount {
+            font-weight: bold;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 0;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #dee2e6;
+        }
+        
+        .real-time-updates {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .update-item {
+            padding: 10px;
+            border-left: 3px solid var(--primary);
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .update-time {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        /* 链接样式 */
+        .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .quick-link {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-link:hover {
+            background: var(--dark);
+            transform: translateY(-2px);
+        }
+        
+        .external-links {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .external-link {
+            display: block;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .external-link:hover {
+            background: #f0f5ff;
+            padding-left: 15px;
+        }
+        
+        .help-links {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .resource-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .resource-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .resource-card i {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .footer-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .cost-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-links {
+                flex-direction: column;
+            }
+
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1><i class="fas fa-truck-loading"></i> 物流成本控制与车辆管理系统</h1>
+                    <div class="security-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>数据传输已加密 · 安全连接</span>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalVehicles">0</div>
+                        <div class="stat-label">总车辆数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="monthCost">¥0</div>
+                        <div class="stat-label">本月成本</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="savings">¥0</div>
+                        <div class="stat-label">成本节约</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-bg">
+                <i class="fas fa-lock"></i>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <a href="#dashboard" class="nav-item active" data-target="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> 控制面板
+                </a>
+                <a href="#owned-vehicles" class="nav-item" data-target="owned-vehicles">
+                    <i class="fas fa-truck"></i> 自营车管理
+                </a>
+                <a href="#external-vehicles" class="nav-item" data-target="external-vehicles">
+                    <i class="fas fa-handshake"></i> 外协车台账
+                </a>
+                <a href="#cost-analysis" class="nav-item" data-target="cost-analysis">
+                    <i class="fas fa-chart-line"></i> 成本分析
+                </a>
+                <a href="#real-time" class="nav-item" data-target="real-time">
+                    <i class="fas fa-broadcast-tower"></i> 实时数据
+                </a>
+                <a href="#settings" class="nav-item" data-target="settings">
+                    <i class="fas fa-cog"></i> 系统设置
+                </a>
+                
+                <!-- 外部链接部分 -->
+                <div class="external-links">
+                    <h3><i class="fas fa-external-link-alt"></i> 相关资源</h3>
+                    <a href="https://www.logistics.org.cn" class="external-link" target="_blank">
+                        <i class="fas fa-globe"></i> 中国物流与采购联合会
+                    </a>
+                    <a href="https://www.chinawuliu.com.cn" class="external-link" target="_blank">
+                        <i class="fas fa-newspaper"></i> 中国物流行业资讯
+                    </a>
+                    <a href="https://www.sf-express.com" class="external-link" target="_blank">
+                        <i class="fas fa-shipping-fast"></i> 顺丰速运
+                    </a>
+                    <a href="https://www.zto.com" class="external-link" target="_blank">
+                        <i class="fas fa-truck"></i> 中通快递
+                    </a>
+                    <a href="https://www.jd.com" class="external-link" target="_blank">
+                        <i class="fas fa-warehouse"></i> 京东物流
+                    </a>
+                </div>
+            </div>
+            
+            <div class="content">
+                <!-- 控制面板 -->
+                <div class="section active" id="dashboard">
+                    <h2><i class="fas fa-tachometer-alt"></i> 控制面板</h2>
+                    <div class="encryption-status">
+                        <i class="fas fa-lock"></i>
+                        <span>所有数据传输均使用AES-256加密，确保信息安全</span>
+                    </div>
+                    
+                    <div class="quick-links">
+                        <a href="#owned-vehicles" class="quick-link">自营车管理</a>
+                        <a href="#external-vehicles" class="quick-link">外协车台账</a>
+                        <a href="#cost-analysis" class="quick-link">成本分析</a>
+                        <a href="#real-time" class="quick-link">实时数据</a>
+                    </div>
+                    
+                    <div class="dashboard-cards">
+                        <div class="card">
+                            <i class="fas fa-gas-pump"></i>
+                            <h3>燃油成本</h3>
+                            <div class="card-value">¥28,540</div>
+                            <div class="card-change positive">↓ 5.2% 同比上月</div>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-tools"></i>
+                            <h3>维护成本</h3>
+                            <div class="card-value">¥12,380</div>
+                            <div class="card-change negative">↑ 3.1% 同比上月</div>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-road"></i>
+                            <h3>路桥费用</h3>
+                            <div class="card-value">¥8,750</div>
+                            <div class="card-change positive">↓ 2.4% 同比上月</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                    
+                    <div class="real-time-updates">
+                        <h3><i class="fas fa-broadcast-tower"></i> 实时动态</h3>
+                        <div class="update-item">
+                            <div class="update-content">车辆 <a href="#owned-vehicles" style="color: var(--primary);">沪A-12345</a> 已完成装货，预计18:30到达目的地</div>
+                            <div class="update-time">今天 15:23</div>
+                        </div>
+                        <div class="update-item">
+                            <div class="update-content">外协车辆 <a href="#external-vehicles" style="color: var(--primary);">苏B-67890</a> 费用结算已完成，金额 ¥2,850</div>
+                            <div class="update-time">今天 14:45</div>
+                        </div>
+                        <div class="update-item">
+                            <div class="update-content">自营车 <a href="#owned-vehicles" style="color: var(--primary);">浙C-54321</a> 完成保养，费用 ¥1,250</div>
+                            <div class="update-time">今天 13:20</div>
+                        </div>
+                        <div class="update-item">
+                            <div class="update-content">新外协车辆 <a href="#external-vehicles" style="color: var(--primary);">皖D-11223</a> 已注册到系统</div>
+                            <div class="update-time">今天 11:05</div>
+                        </div>
+                    </div>
+
+                    <div class="resource-section">
+                        <h3><i class="fas fa-link"></i> 快速资源链接</h3>
+                        <div class="resource-grid">
+                            <a href="https://www.chinawuliu.com.cn" class="resource-card" target="_blank">
+                                <i class="fas fa-book"></i>
+                                <h4>物流行业报告</h4>
+                                <p>最新物流行业数据分析与趋势报告</p>
+                            </a>
+                            <a href="https://www.logistics.org.cn" class="resource-card" target="_blank">
+                                <i class="fas fa-users"></i>
+                                <h4>行业协会</h4>
+                                <p>中国物流与采购联合会官方网站</p>
+                            </a>
+                            <a href="https://www.sf-express.com" class="resource-card" target="_blank">
+                                <i class="fas fa-shipping-fast"></i>
+                                <h4>物流服务商</h4>
+                                <p>顺丰速运 - 专业物流服务</p>
+                            </a>
+                            <a href="https://www.zto.com" class="resource-card" target="_blank">
+                                <i class="fas fa-truck-loading"></i>
+                                <h4>快递服务</h4>
+                                <p>中通快递 - 全国网络覆盖</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 自营车管理 -->
+                <div class="section" id="owned-vehicles">
+                    <h2><i class="fas fa-truck"></i> 自营车管理</h2>
+                    
+                    <div class="quick-links">
+                        <a href="#dashboard" class="quick-link">控制面板</a>
+                        <a href="#external-vehicles" class="quick-link">外协车台账</a>
+                        <a href="#cost-analysis" class="quick-link">成本分析</a>
+                        <a href="https://www.chinawuliu.com.cn" class="quick-link" target="_blank">行业资讯</a>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <input type="text" id="ownedSearch" placeholder="搜索车牌号、司机...">
+                        <button id="ownedSearchBtn"><i class="fas fa-search"></i> 搜索</button>
+                        <button id="addOwnedBtn"><i class="fas fa-plus"></i> 添加车辆</button>
+                    </div>
+                    
+                    <table id="ownedVehiclesTable">
+                        <thead>
+                            <tr>
+                                <th>车牌号</th>
+                                <th>车型</th>
+                                <th>司机</th>
+                                <th>状态</th>
+                                <th>本月里程</th>
+                                <th>本月成本</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ownedVehiclesBody">
+                            <!-- 自营车数据将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                    
+                    <div id="ownedEmptyState" class="empty-state" style="display: none;">
+                        <i class="fas fa-truck"></i>
+                        <h3>暂无自营车数据</h3>
+                        <p>点击"<a href="#add-vehicle" style="color: var(--primary);">添加车辆</a>"开始添加您的第一辆自营车，或查看<a href="#external-vehicles" style="color: var(--primary);">外协车台账</a></p>
+                    </div>
+
+                    <div class="help-links">
+                        <h3><i class="fas fa-question-circle"></i> 需要帮助？</h3>
+                        <p>查看<a href="https://www.logistics.org.cn" target="_blank" style="color: var(--primary);">物流协会指南</a>或联系<a href="mailto:support@logistics.com" style="color: var(--primary);">技术支持</a></p>
+                    </div>
+                </div>
+                
+                <!-- 外协车台账 -->
+                <div class="section" id="external-vehicles">
+                    <h2><i class="fas fa-handshake"></i> 外协车台账</h2>
+                    
+                    <div class="quick-links">
+                        <a href="#dashboard" class="quick-link">控制面板</a>
+                        <a href="#owned-vehicles" class="quick-link">自营车管理</a>
+                        <a href="#cost-analysis" class="quick-link">成本分析</a>
+                        <a href="https://www.sf-express.com" class="quick-link" target="_blank">合作商平台</a>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <input type="text" id="externalSearch" placeholder="搜索车牌号、承运商...">
+                        <button id="externalSearchBtn"><i class="fas fa-search"></i> 搜索</button>
+                        <button id="addExternalBtn"><i class="fas fa-plus"></i> 添加外协车</button>
+                    </div>
+                    
+                    <table id="externalVehiclesTable">
+                        <thead>
+                            <tr>
+                                <th>车牌号</th>
+                                <th>承运商</th>
+                                <th>联系人</th>
+                                <th>合同期限</th>
+                                <th>本月运输量</th>
+                                <th>本月费用</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="externalVehiclesBody">
+                            <!-- 外协车数据将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                    
+                    <div id="externalEmptyState" class="empty-state" style="display: none;">
+                        <i class="fas fa-handshake"></i>
+                        <h3>暂无外协车数据</h3>
+                        <p>点击"<a href="#add-external" style="color: var(--primary);">添加外协车</a>"开始添加您的第一辆外协车，或查看<a href="#owned-vehicles" style="color: var(--primary);">自营车管理</a></p>
+                    </div>
+
+                    <div class="resource-section">
+                        <h3><i class="fas fa-handshake"></i> 合作伙伴资源</h3>
+                        <div class="resource-grid">
+                            <a href="https://www.sf-express.com" class="resource-card" target="_blank">
+                                <i class="fas fa-shipping-fast"></i>
+                                <h4>顺丰速运</h4>
+                                <p>国内领先的快递物流综合服务商</p>
+                            </a>
+                            <a href="https://www.zto.com" class="resource-card" target="_blank">
+                                <i class="fas fa-truck"></i>
+                                <h4>中通快递</h4>
+                                <p>覆盖全国的快递网络服务</p>
+                            </a>
+                            <a href="https://www.yto.net.cn" class="resource-card" target="_blank">
+                                <i class="fas fa-box"></i>
+                                <h4>圆通速递</h4>
+                                <p>专业的快递物流运营商</p>
+                            </a>
+                            <a href="https://www.sto.cn" class="resource-card" target="_blank">
+                                <i class="fas fa-parachute-box"></i>
+                                <h4>申通快递</h4>
+                                <p>老牌快递服务提供商</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 成本分析 -->
+                <div class="section" id="cost-analysis">
+                    <h2><i class="fas fa-chart-line"></i> 成本分析</h2>
+                    
+                    <div class="quick-links">
+                        <a href="#dashboard" class="quick-link">控制面板</a>
+                        <a href="#owned-vehicles" class="quick-link">自营车数据</a>
+                        <a href="#external-vehicles" class="quick-link">外协车数据</a>
+                        <a href="https://www.chinawuliu.com.cn" class="quick-link" target="_blank">行业基准</a>
+                    </div>
+                    
+                    <div class="cost-breakdown">
+                        <div class="chart-container">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                        
+                        <div class="cost-list">
+                            <h3>成本构成</h3>
+                            <div class="cost-item">
+                                <span class="cost-category">燃油费用</span>
+                                <span class="cost-amount">¥28,540</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-category">维护保养</span>
+                                <span class="cost-amount">¥12,380</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-category">路桥费用</span>
+                                <span class="cost-amount">¥8,750</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-category">保险费用</span>
+                                <span class="cost-amount">¥6,420</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-category">司机工资</span>
+                                <span class="cost-amount">¥45,600</span>
+                            </div>
+                            <div class="cost-item">
+                                <span class="cost-category">其他费用</span>
+                                <span class="cost-amount">¥3,210</span>
+                            </div>
+                            <div class="cost-item" style="border-top: 2px solid var(--dark); padding-top: 15px;">
+                                <span class="cost-category" style="font-weight: bold;">总计</span>
+                                <span class="cost-amount" style="font-weight: bold;">¥105,900</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container" style="margin-top: 30px;">
+                        <canvas id="savingsChart"></canvas>
+                    </div>
+
+                    <div class="help-links">
+                        <h3><i class="fas fa-chart-line"></i> 成本优化建议</h3>
+                        <p>参考<a href="https://www.logistics.org.cn" target="_blank" style="color: var(--primary);">物流协会最佳实践</a>或咨询<a href="mailto:consulting@logistics.com" style="color: var(--primary);">成本优化专家</a></p>
+                    </div>
+                </div>
+                
+                <!-- 实时数据 -->
+                <div class="section" id="real-time">
+                    <h2><i class="fas fa-broadcast-tower"></i> 实时数据互通</h2>
+                    <div class="encryption-status">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>实时数据通过加密通道传输，确保信息安全</span>
+                    </div>
+                    
+                    <div class="quick-links">
+                        <a href="#dashboard" class="quick-link">控制面板</a>
+                        <a href="#owned-vehicles" class="quick-link">车辆状态</a>
+                        <a href="#external-vehicles" class="quick-link">外协车状态</a>
+                        <a href="https://www.gpsspg.com" class="quick-link" target="_blank">地图服务</a>
+                    </div>
+                    
+                    <div class="dashboard-cards">
+                        <div class="card">
+                            <i class="fas fa-satellite-dish"></i>
+                            <h3>在线车辆</h3>
+                            <div class="card-value">24</div>
+                            <div class="card-change">共32辆</div>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <h3>运输中</h3>
+                            <div class="card-value">18</div>
+                            <div class="card-change">5辆待发车</div>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-exchange-alt"></i>
+                            <h3>数据同步</h3>
+                            <div class="card-value">100%</div>
+                            <div class="card-change positive">连接正常</div>
+                        </div>
+                    </div>
+                    
+                    <div class="real-time-updates">
+                        <h3><i class="fas fa-sync-alt"></i> 实时数据流</h3>
+                        <div id="realTimeData">
+                            <!-- 实时数据将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="resource-section">
+                        <h3><i class="fas fa-satellite"></i> 实时监控资源</h3>
+                        <div class="resource-grid">
+                            <a href="https://www.gpsspg.com" class="resource-card" target="_blank">
+                                <i class="fas fa-map-marked-alt"></i>
+                                <h4>GPS追踪</h4>
+                                <p>实时车辆位置监控服务</p>
+                            </a>
+                            <a href="https://ditu.amap.com" class="resource-card" target="_blank">
+                                <i class="fas fa-map"></i>
+                                <h4>高德地图</h4>
+                                <p>专业地图与导航服务</p>
+                            </a>
+                            <a href="https://map.baidu.com" class="resource-card" target="_blank">
+                                <i class="fas fa-location-arrow"></i>
+                                <h4>百度地图</h4>
+                                <p>实时路况与路径规划</p>
+                            </a>
+                            <a href="https://www.weather.com.cn" class="resource-card" target="_blank">
+                                <i class="fas fa-cloud-sun"></i>
+                                <h4>天气服务</h4>
+                                <p>全国天气预报服务</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 系统设置 -->
+                <div class="section" id="settings">
+                    <h2><i class="fas fa-cog"></i> 系统设置</h2>
+                    
+                    <div class="quick-links">
+                        <a href="#dashboard" class="quick-link">返回主页</a>
+                        <a href="https://www.logistics.org.cn" class="quick-link" target="_blank">行业标准</a>
+                        <a href="mailto:admin@logistics.com" class="quick-link">联系管理员</a>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="encryptionLevel">加密级别</label>
+                        <select id="encryptionLevel">
+                            <option value="standard">标准加密 (AES-128)</option>
+                            <option value="high" selected>高级加密 (AES-256)</option>
+                            <option value="military">军事级加密 (AES-512)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dataSync">数据同步频率</label>
+                        <select id="dataSync">
+                            <option value="realtime">实时同步</option>
+                            <option value="5min" selected>每5分钟</option>
+                            <option value="15min">每15分钟</option>
+                            <option value="30min">每30分钟</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="backupFrequency">数据备份频率</label>
+                        <select id="backupFrequency">
+                            <option value="daily">每日</option>
+                            <option value="weekly" selected>每周</option>
+                            <option value="monthly">每月</option>
+                        </select>
+                    </div>
+                    
+                    <button><i class="fas fa-save"></i> 保存设置</button>
+
+                    <div class="help-links">
+                        <h3><i class="fas fa-life-ring"></i> 技术支持</h3>
+                        <p>遇到问题？查看<a href="https://www.logistics.org.cn" target="_blank" style="color: var(--primary);">使用手册</a>或联系<a href="mailto:support@logistics.com" style="color: var(--primary);">技术支持团队</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚链接 -->
+        <div class="footer-links">
+            <a href="#dashboard" class="footer-link">首页</a>
+            <a href="#owned-vehicles" class="footer-link">自营车</a>
+            <a href="#external-vehicles" class="footer-link">外协车</a>
+            <a href="#cost-analysis" class="footer-link">成本分析</a>
+            <a href="#real-time" class="footer-link">实时数据</a>
+            <a href="#settings" class="footer-link">系统设置</a>
+            <a href="mailto:contact@logistics.com" class="footer-link">联系我们</a>
+            <a href="https://www.logistics.org.cn" class="footer-link" target="_blank">行业协会</a>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        let ownedVehicles = JSON.parse(localStorage.getItem('ownedVehicles')) || [
+            { id: 1, plate: '沪A-12345', model: '重型货车', driver: '张三', status: 'active', mileage: 2850, cost: 12500 },
+            { id: 2, plate: '浙C-54321', model: '中型货车', driver: '李四', status: 'maintenance', mileage: 1920, cost: 8600 },
+            { id: 3, plate: '苏E-67890', model: '冷藏车', driver: '王五', status: 'active', mileage: 3150, cost: 14200 }
+        ];
+        
+        let externalVehicles = JSON.parse(localStorage.getItem('externalVehicles')) || [
+            { id: 1, plate: '皖D-11223', carrier: '顺达物流', contact: '赵经理', contract: '2023-12-31', volume: 15, cost: 28500 },
+            { id: 2, plate: '鲁F-44556', carrier: '迅捷运输', contact: '钱总', contract: '2024-03-31', volume: 22, cost: 41200 },
+            { id: 3, plate: '豫G-77889', carrier: '安通物流', contact: '孙主管', contract: '2023-11-30', volume: 18, cost: 32500 }
+        ];
+        
+        // DOM元素
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section');
+        const ownedVehiclesBody = document.getElementById('ownedVehiclesBody');
+        const externalVehiclesBody = document.getElementById('externalVehiclesBody');
+        const ownedEmptyState = document.getElementById('ownedEmptyState');
+        const externalEmptyState = document.getElementById('externalEmptyState');
+        const totalVehicles = document.getElementById('totalVehicles');
+        const monthCost = document.getElementById('monthCost');
+        const savings = document.getElementById('savings');
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            renderOwnedVehicles();
+            renderExternalVehicles();
+            initCharts();
+            startRealTimeUpdates();
+            
+            // 处理URL哈希变化
+            window.addEventListener('hashchange', handleHashChange);
+            handleHashChange();
+            
+            // 导航菜单点击事件
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.getAttribute('data-target');
+                    
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    document.getElementById(target).classList.add('active');
+                    
+                    // 更新URL
+                    window.location.hash = target;
+                });
+            });
+            
+            // 搜索按钮点击事件
+            document.getElementById('ownedSearchBtn').addEventListener('click', searchOwnedVehicles);
+            document.getElementById('externalSearchBtn').addEventListener('click', searchExternalVehicles);
+            
+            // 添加车辆按钮事件
+            document.getElementById('addOwnedBtn').addEventListener('click', showAddOwnedForm);
+            document.getElementById('addExternalBtn').addEventListener('click', showAddExternalForm);
+        });
+        
+        // 处理哈希变化
+        function handleHashChange() {
+            const hash = window.location.hash.substring(1) || 'dashboard';
+            const targetElement = document.getElementById(hash);
+            
+            if (targetElement) {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                sections.forEach(section => section.classList.remove('active'));
+                
+                const navItem = document.querySelector(`[data-target="${hash}"]`);
+                if (navItem) {
+                    navItem.classList.add('active');
+                }
+                targetElement.classList.add('active');
+            }
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            const totalOwned = ownedVehicles.length;
+            const totalExternal = externalVehicles.length;
+            totalVehicles.textContent = totalOwned + totalExternal;
+            
+            let totalCost = 0;
+            ownedVehicles.forEach(v => totalCost += v.cost);
+            externalVehicles.forEach(v => totalCost += v.cost);
+            
+            monthCost.textContent = '¥' + totalCost.toLocaleString();
+            
+            // 模拟成本节约计算
+            const savingsAmount = totalCost * 0.12; // 假设节约12%
+            savings.textContent = '¥' + Math.round(savingsAmount).toLocaleString();
+        }
+        
+        // 渲染自营车表格
+        function renderOwnedVehicles(filteredData = null) {
+            const data = filteredData || ownedVehicles;
+            
+            if (data.length === 0) {
+                ownedVehiclesBody.innerHTML = '';
+                ownedEmptyState.style.display = 'block';
+                return;
+            }
+            
+            ownedEmptyState.style.display = 'none';
+            
+            ownedVehiclesBody.innerHTML = data.map(vehicle => `
+                <tr>
+                    <td>${vehicle.plate}</td>
+                    <td>${vehicle.model}</td>
+                    <td>${vehicle.driver}</td>
+                    <td class="status-${vehicle.status}">${getStatusText(vehicle.status)}</td>
+                    <td>${vehicle.mileage} km</td>
+                    <td>¥${vehicle.cost.toLocaleString()}</td>
+                    <td class="action-buttons">
+                        <button class="btn-details" onclick="viewVehicleDetails(${vehicle.id}, 'owned')"><i class="fas fa-eye"></i> 详情</button>
+                        <button class="btn-edit" onclick="editVehicle(${vehicle.id}, 'owned')"><i class="fas fa-edit"></i> 编辑</button>
+                        <button class="btn-delete" onclick="deleteVehicle(${vehicle.id}, 'owned')"><i class="fas fa-trash"></i> 删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 渲染外协车表格
+        function renderExternalVehicles(filteredData = null) {
+            const data = filteredData || externalVehicles;
+            
+            if (data.length === 0) {
+                externalVehiclesBody.innerHTML = '';
+                externalEmptyState.style.display = 'block';
+                return;
+            }
+            
+            externalEmptyState.style.display = 'none';
+            
+            externalVehiclesBody.innerHTML = data.map(vehicle => `
+                <tr>
+                    <td>${vehicle.plate}</td>
+                    <td>${vehicle.carrier}</td>
+                    <td>${vehicle.contact}</td>
+                    <td>${vehicle.contract}</td>
+                    <td>${vehicle.volume} 吨</td>
+                    <td>¥${vehicle.cost.toLocaleString()}</td>
+                    <td class="action-buttons">
+                        <button class="btn-details" onclick="viewVehicleDetails(${vehicle.id}, 'external')"><i class="fas fa-eye"></i> 详情</button>
+                        <button class="btn-edit" onclick="editVehicle(${vehicle.id}, 'external')"><i class="fas fa-edit"></i> 编辑</button>
+                        <button class="btn-delete" onclick="deleteVehicle(${vehicle.id}, 'external')"><i class="fas fa-trash"></i> 删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'active': '运营中',
+                'inactive': '停运',
+                'maintenance': '维修中'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // 搜索自营车
+        function searchOwnedVehicles() {
+            const query = document.getElementById('ownedSearch').value.toLowerCase();
+            if (!query) {
+                renderOwnedVehicles();
+                return;
+            }
+            
+            const filteredData = ownedVehicles.filter(vehicle => 
+                vehicle.plate.toLowerCase().includes(query) ||
+                vehicle.driver.toLowerCase().includes(query) ||
+                vehicle.model.toLowerCase().includes(query)
+            );
+            
+            renderOwnedVehicles(filteredData);
+        }
+        
+        // 搜索外协车
+        function searchExternalVehicles() {
+            const query = document.getElementById('externalSearch').value.toLowerCase();
+            if (!query) {
+                renderExternalVehicles();
+                return;
+            }
+            
+            const filteredData = externalVehicles.filter(vehicle => 
+                vehicle.plate.toLowerCase().includes(query) ||
+                vehicle.carrier.toLowerCase().includes(query) ||
+                vehicle.contact.toLowerCase().includes(query)
+            );
+            
+            renderExternalVehicles(filteredData);
+        }
+        
+        // 显示添加自营车表单
+        function showAddOwnedForm() {
+            alert('在实际应用中，这里会显示添加自营车的表单');
+            // 实现添加自营车的逻辑
+        }
+        
+        // 显示添加外协车表单
+        function showAddExternalForm() {
+            alert('在实际应用中，这里会显示添加外协车的表单');
+            // 实现添加外协车的逻辑
+        }
+        
+        // 查看车辆详情
+        function viewVehicleDetails(id, type) {
+            alert(`查看${type === 'owned' ? '自营车' : '外协车'}详情，ID: ${id}`);
+            // 实现查看车辆详情的逻辑
+        }
+        
+        // 编辑车辆
+        function editVehicle(id, type) {
+            alert(`编辑${type === 'owned' ? '自营车' : '外协车'}，ID: ${id}`);
+            // 实现编辑车辆的逻辑
+        }
+        
+        // 删除车辆
+        function deleteVehicle(id, type) {
+            if (!confirm(`确定要删除这辆${type === 'owned' ? '自营车' : '外协车'}吗？`)) {
+                return;
+            }
+            
+            if (type === 'owned') {
+                ownedVehicles = ownedVehicles.filter(vehicle => vehicle.id !== id);
+                localStorage.setItem('ownedVehicles', JSON.stringify(ownedVehicles));
+                renderOwnedVehicles();
+            } else {
+                externalVehicles = externalVehicles.filter(vehicle => vehicle.id !== id);
+                localStorage.setItem('externalVehicles', JSON.stringify(externalVehicles));
+                renderExternalVehicles();
+            }
+            
+            updateStats();
+            alert('车辆已删除！');
+        }
+        
+        // 初始化图表
+        function initCharts() {
+            // 成本分析图表
+            const costCtx = document.getElementById('costChart').getContext('2d');
+            const costChart = new Chart(costCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    datasets: [{
+                        label: '自营车成本',
+                        data: [120000, 115000, 118000, 112000, 105000, 98000],
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: '外协车成本',
+                        data: [95000, 98000, 102000, 105000, 110000, 108000],
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '月度成本趋势分析'
+                        }
+                    }
+                }
+            });
+            
+            // 成本对比图表
+            const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+            const comparisonChart = new Chart(comparisonCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['燃油', '维护', '路桥', '保险', '工资', '其他'],
+                    datasets: [{
+                        label: '自营车',
+                        data: [18540, 8380, 5750, 4420, 35600, 2210],
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)'
+                    }, {
+                        label: '外协车',
+                        data: [10000, 4000, 3000, 2000, 10000, 1000],
+                        backgroundColor: 'rgba(255, 99, 132, 0.7)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '自营车 vs 外协车成本对比'
+                        }
+                    }
+                }
+            });
+            
+            // 成本节约图表
+            const savingsCtx = document.getElementById('savingsChart').getContext('2d');
+            const savingsChart = new Chart(savingsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    datasets: [{
+                        label: '成本节约',
+                        data: [12500, 11800, 13200, 14500, 15600, 16200],
+                        backgroundColor: 'rgba(75, 192, 192, 0.7)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '月度成本节约趋势'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 开始实时更新
+        function startRealTimeUpdates() {
+            // 模拟实时数据更新
+            setInterval(updateRealTimeData, 5000);
+            updateRealTimeData();
+        }
+        
+        // 更新实时数据
+        function updateRealTimeData() {
+            const realTimeData = document.getElementById('realTimeData');
+            const now = new Date();
+            const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                             now.getMinutes().toString().padStart(2, '0') + ':' + 
+                             now.getSeconds().toString().padStart(2, '0');
+            
+            const updates = [
+                `车辆 <a href="#owned-vehicles" style="color: var(--primary);">沪A-12345</a> 位置更新: 经度121.47, 纬度31.23 [${timeString}]`,
+                `外协车 <a href="#external-vehicles" style="color: var(--primary);">皖D-11223</a> 已到达苏州仓库 [${timeString}]`,
+                `自营车 <a href="#owned-vehicles" style="color: var(--primary);">浙C-54321</a> 燃油消耗: 45升 [${timeString}]`,
+                `数据加密传输: 128位密钥已更新 [${timeString}]`,
+                `车辆 <a href="#owned-vehicles" style="color: var(--primary);">苏E-67890</a> 预计30分钟后到达上海 [${timeString}]`
+            ];
+            
+            // 随机选择一条更新
+            const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+            
+            realTimeData.innerHTML = `
+                <div class="update-item">
+                    <div class="update-content">${randomUpdate}</div>
+                    <div class="update-time">${timeString}</div>
+                </div>
+            ` + realTimeData.innerHTML;
+            
+            // 限制显示数量
+            if (realTimeData.children.length > 10) {
+                realTimeData.removeChild(realTimeData.lastChild);
+            }
+        }
+    </script>
+</body>
+</html>
